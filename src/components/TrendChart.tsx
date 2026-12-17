@@ -1,4 +1,4 @@
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { TrendPoint } from '../clinical/trends';
 import { formatDate, formatNumber } from '../services/format';
 import { usePrefersReducedMotion } from './usePrefersReducedMotion';
@@ -7,7 +7,6 @@ interface Props {
   points: readonly TrendPoint[];
   unit: string;
   label: string;
-  referenceLines: readonly { value: number; label: string }[];
 }
 
 /**
@@ -15,7 +14,7 @@ interface Props {
  * equivalent). The chart is hidden from assistive technology because the
  * table conveys the same information.
  */
-export function TrendChart({ points, unit, label, referenceLines }: Props) {
+export function TrendChart({ points, unit, label }: Props) {
   const reduced = usePrefersReducedMotion();
   const data = points.map((p) => ({ ...p, display: formatDate(p.date) }));
   return (
@@ -28,15 +27,6 @@ export function TrendChart({ points, unit, label, referenceLines }: Props) {
               <XAxis dataKey="display" tick={{ fill: '#334155', fontSize: 13 }} />
               <YAxis tick={{ fill: '#334155', fontSize: 13 }} width={56} />
               <Tooltip formatter={(v) => [`${formatNumber(Number(v))} ${unit}`, label]} />
-              {referenceLines.map((r) => (
-                <ReferenceLine
-                  key={r.value}
-                  y={r.value}
-                  stroke="#475569"
-                  strokeDasharray="6 4"
-                  label={{ value: r.label, position: 'insideTopRight', fill: '#334155', fontSize: 12 }}
-                />
-              ))}
               <Line type="linear" dataKey="value" stroke="#1F4E79" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={!reduced} />
             </LineChart>
           </ResponsiveContainer>

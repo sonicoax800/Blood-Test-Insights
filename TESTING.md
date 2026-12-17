@@ -12,10 +12,12 @@ Tests use Vitest + Testing Library on jsdom. Each test gets a fresh, determinist
 
 | Date | Environment | Command | Result |
 | --- | --- | --- | --- |
-| 2026-12-17 | Linux, Node 22.23.5, npm 10.9.9 | `npm install` (lockfile created) | OK |
+| 2026-12-17 | **v0.2.0 records-only**, Linux, Node 22.23.5 | typecheck / lint / `npm test` / Pages build | ✅ 0 errors / 0 problems / **9 files, 145 tests passed** / built |
+| 2026-12-17 | v0.2.0, Playwright/Chromium | Dashboard, Reference, Trends at 375px; Reference at 1200px | ✅ No horizontal overflow; no console errors |
+| 2026-12-17 | *v0.1.0 (now on `personalised-thresholds`)*, Linux, Node 22.23.5, npm 10.9.9 | `npm install` (lockfile created) | OK |
 | 2026-12-17 | Same | `npm run typecheck` | ✅ 0 errors |
 | 2026-12-17 | Same | `npm run lint` | ✅ 0 problems |
-| 2026-12-17 | Same | `npm test` (Vitest 2.1.5, jsdom) | ✅ **9 files, 177 tests passed, 0 failed** |
+| 2026-12-17 | Same (v0.1.0) | `npm test` (Vitest 2.1.5, jsdom) | ✅ 9 files, 177 tests passed |
 | 2026-12-17 | Same | `BASE_PATH=/Blood-Test-Insights/ npm run build` | ✅ Built; CSP injected; assets under `/Blood-Test-Insights/` |
 | 2026-12-17 | Same | `npm audit --omit=dev` | ✅ 0 vulnerabilities (after upgrading to Zod 4.6.7 and React Router 7.18.8) |
 | 2026-12-17 | Playwright/Chromium against `vite preview` | Dashboard and Trends at 375px and 1200px with seeded data | ✅ Renders; no horizontal overflow; no console errors |
@@ -27,7 +29,7 @@ Known non-failing warnings: the Recharts "width(0) and height(0)" message in jsd
 | # | Requirement (spec §9) | Test file(s) | Status |
 | --- | --- | --- | --- |
 | 1 | Valid profile, partial/complete results; invalid dates, units, NaN, negatives, impossible TSAT/Hb, oversized data and duplicate IDs rejected | `schemas.test.ts` | ✅ Passed |
-| 2 | Ferritin 14.99/15/25/29.99/30/45/45.01/150/200; Hb 119.9/120/124.9/129.9/130; TSAT 19.9/20; pre/post-menopause, pregnancy, inflammation/CRP, unknown, sex unspecified | `clinical.test.ts` | ✅ Passed |
+| 2 | *Records-only replaces threshold logic:* no interpretive output for any profile; reference page identical across profiles; reference table is data only, fully sourced, with no HSE numeric attribution. (The boundary tests for 14.99–200, Hb 119.9–130 and TSAT 19.9/20 remain on the `personalised-thresholds` branch.) | `ui.test.tsx`, `referenceTable.test.ts` | ✅ Passed |
 | 3 | Trend sort, windows, missing optional, 0 baseline, duplicate dates, single point, negative delta, non-finite | `trends.test.ts` | ✅ Passed |
 | 4 | Export schemaVersion = 1; import valid v1; reject missing/future/unsupported version; existing state unchanged | `importExport.test.ts` | ✅ Passed |
 | 5 | Unknown extensions at root/profile/settings/result/measurement, several nesting levels, multiple results, via import → validate → migrate → persist → hydrate → export → reimport | `importExport.test.ts` | ✅ Passed |

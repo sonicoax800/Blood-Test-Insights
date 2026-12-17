@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ARTICLES, getArticle } from '../clinical/knowledge';
 import { SOURCES, SOURCE_KIND_LABELS, type SourceKind } from '../clinical/sources';
-import { RULESET_META } from '../clinical/rules';
+import { REFERENCE_META } from '../clinical/referenceTable';
 import { EMERGENCY_COPY } from '../clinical/copy';
 import { SourceLabels } from '../components/SourceLabel';
 import { NotFoundPage } from './NotFoundPage';
@@ -60,7 +60,7 @@ export function KnowledgeArticlePage() {
         </section>
       ))}
       <p className="text-sm text-slate-700">
-        Content status: {RULESET_META.reviewStatus}. Sources listed {RULESET_META.sourcesListedOn}.
+        Content status: {REFERENCE_META.reviewStatus.toLowerCase()}. Sources listed {REFERENCE_META.sourcesListedOn}.
       </p>
     </article>
   );
@@ -90,8 +90,8 @@ export function SourcesPage() {
       <h1 className="text-2xl font-semibold">Sources and bibliography</h1>
       <div className="panel">
         <p>
-          <strong>Review status:</strong> {RULESET_META.reviewStatus}. Last clinically reviewed:{' '}
-          {RULESET_META.lastClinicallyReviewed ?? 'not yet reviewed'}. Source list dated {RULESET_META.sourcesListedOn}.
+          <strong>Review status:</strong> {REFERENCE_META.reviewStatus}. Last clinically reviewed:{' '}
+          {REFERENCE_META.lastClinicallyReviewed ?? 'not yet reviewed'}. Source list dated {REFERENCE_META.sourcesListedOn}.
         </p>
         <p className="mt-2">
           UK sources (NICE, BSG) are used for UK clinical context, and the Irish HSE for public patient context. WHO and

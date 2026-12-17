@@ -2,7 +2,6 @@ import { ANALYTES, ANALYTE_KEYS, type AppState } from '../schemas';
 import { sortByDate } from '../clinical/trends';
 import { formatDate, formatNumber } from '../services/format';
 import { DISCLAIMER, PROTOTYPE_NOTICE } from '../clinical/copy';
-import { RULESET_META } from '../clinical/rules';
 
 /** Print-only summary generated locally from state (no network, no new window). */
 export function PrintSummary({ state, generatedAt }: { state: AppState; generatedAt: Date }) {
@@ -14,7 +13,7 @@ export function PrintSummary({ state, generatedAt }: { state: AppState; generate
       <p>Generated {generatedAt.toLocaleString('en-GB')} from data stored in this browser.</p>
       <p className="mt-2">{DISCLAIMER}</p>
       <p className="mt-1">{PROTOTYPE_NOTICE}</p>
-      <p className="mt-1">Rule set {RULESET_META.version}; clinical review status: {RULESET_META.reviewStatus}.</p>
+      <p className="mt-1">This summary lists recorded figures only; it contains no interpretation.</p>
       <table className="mt-4 w-full border-collapse text-left text-sm">
         <thead>
           <tr>

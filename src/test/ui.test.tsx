@@ -13,23 +13,60 @@ function seeded(results = [bt(ID1, '2026-03-01', { ferritin: m('ferritin', 25, {
   return storage;
 }
 
-describe('dashboard', () => {
+describe('dashboard (records-only)', () => {
   it('shows the empty state and persistent disclaimer', () => {
     renderApp();
     expect(screen.getByRole('heading', { name: 'No results yet' })).toBeInTheDocument();
     expect(screen.getByText(DISCLAIMER)).toBeInTheDocument();
-    expect(screen.getAllByText(/Unreviewed prototype/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/not yet been reviewed by a clinician/).length).toBeGreaterThan(0);
   });
 
-  it('key example: ferritin 25 and Hb 125 for a post-menopausal woman', () => {
+  it('shows recorded values, units, dates and lab range exactly as entered', () => {
     renderApp({ storage: seeded() });
-    expect(screen.getByRole('heading', { name: /Latest results: 1 Mar 2026/ })).toBeInTheDocument();
-    expect(screen.getByText(/Below 30, a commonly used threshold indicative of low iron stores/)).toBeInTheDocument();
-    expect(screen.getByText(/Within the reference interval you entered/)).toBeInTheDocument();
-    expect(screen.getByText(/Haemoglobin is not below this commonly used lower threshold/)).toBeInTheDocument();
-    expect(screen.getByText(/After menstrual periods have ceased/)).toBeInTheDocument();
-    expect(screen.queryByText(/you are healthy|no follow-up needed/i)).not.toBeInTheDocument();
-    // Every threshold has a source link to the bibliography.
+    expect(screen.getByRole('heading', { name: 'Latest recorded values' })).toBeInTheDocument();
+    const ferritin = screen.getByRole('article', { name: 'Ferritin' });
+    expect(within(ferritin).getByText('25')).toBeInTheDocument();
+    expect(within(ferritin).getByText(/Test date: 1 Mar 2026/)).toBeInTheDocument();
+    expect(within(ferritin).getByText(/Lab reference range: 13 to 150/)).toBeInTheDocument();
+    const hb = screen.getByRole('article', { name: 'Haemoglobin (Hb)' });
+    expect(within(hb).getByText(/No lab reference range entered/)).toBeInTheDocument();
+  });
+
+  it('makes no interpretation or comparison of the user’s results, whatever the profile', () => {
+    const interpretive = /below 30|below 120|not below|low iron stores|within the reference|above the reference|after menstrual periods|discuss results with a clinician if you have concerns|anaemia threshold/i;
+    for (const profile of [postMenopausalWoman, { ...postMenopausalWoman, sexFromLabReference: 'male' as const, menopauseStatus: 'na' as const }]) {
+      const storage = new MemoryStorage();
+      seed(storage, stateWith([bt(ID1, '2026-03-01', { ferritin: m('ferritin', 25), haemoglobin: m('haemoglobin', 125), tsat: m('tsat', 15), crp: m('crp', 20) })], profile));
+      const { container, unmount } = renderApp({ storage });
+      expect(container.querySelector('main')!.textContent).not.toMatch(interpretive);
+      unmount();
+    }
+  });
+
+  it('links to the static reference figures', async () => {
+    const { user } = renderApp({ storage: seeded() });
+    await user.click(screen.getByRole('link', { name: /Published reference figures/ }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Published reference figures' })).toBeInTheDocument();
+  });
+});
+
+describe('reference figures page', () => {
+  it('is identical for every user and lists attributed figures', () => {
+    const render = (profile: typeof postMenopausalWoman) => {
+      const storage = new MemoryStorage();
+      seed(storage, stateWith([bt(ID1, '2026-03-01', { ferritin: m('ferritin', 25) })], profile));
+      const { container, unmount } = renderApp({ route: '/reference', storage });
+      const html = container.querySelector('main')!.innerHTML;
+      unmount();
+      return html;
+    };
+    const a = render(postMenopausalWoman);
+    const b = render({ ...postMenopausalWoman, sexFromLabReference: 'male', menopauseStatus: 'na', pregnancyStatus: 'yes' });
+    expect(a).toBe(b);
+    renderApp({ route: '/reference' });
+    expect(screen.getByRole('table', { name: /Published Ferritin figures/ })).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: /Published Haemoglobin/ })).toBeInTheDocument();
+    expect(screen.getAllByText(/not applied to your results/).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: /British Society of Gastroenterology/ }).length).toBeGreaterThan(0);
   });
 });
@@ -120,23 +157,6 @@ describe('results entry', () => {
     renderApp({ route: '/results', storage });
     expect(screen.queryByText(/INJECTED/)).not.toBeInTheDocument();
     expect(screen.queryByText(/ROOT-EXT/)).not.toBeInTheDocument();
-  });
-});
-
-describe('profile', () => {
-  it('rejects under-18 ages and acknowledges a successful save', async () => {
-    const { user, storage } = renderApp({ route: '/profile' });
-    const age = screen.getByLabelText(/Age in years/);
-    await user.type(age, '16');
-    await user.click(screen.getByRole('button', { name: 'Save profile' }));
-    expect(await screen.findByText(/aged 18 or over/)).toBeInTheDocument();
-    await user.clear(age);
-    await user.type(age, '52');
-    await user.click(screen.getByRole('radio', { name: 'Female' }));
-    await user.click(screen.getByRole('radio', { name: /Post-menopausal/ }));
-    await user.click(screen.getByRole('button', { name: 'Save profile' }));
-    expect(await screen.findByText('Profile saved.')).toBeInTheDocument();
-    expect(JSON.parse(storage!.getItem(STATE_KEY)!).profile).toMatchObject({ age: 52, sexFromLabReference: 'female', menopauseStatus: 'post' });
   });
 });
 
@@ -248,14 +268,14 @@ describe('navigation and accessibility', () => {
   });
 
   it('source chips click through to the bibliography', async () => {
-    const { user } = renderApp({ storage: seeded() });
+    const { user } = renderApp({ route: '/reference' });
     await user.click(screen.getAllByRole('link', { name: /British Society of Gastroenterology/ })[0]!);
     expect(await screen.findByRole('heading', { name: 'Sources and bibliography' })).toBeInTheDocument();
     expect(screen.getAllByText(/not yet reviewed/i).length).toBeGreaterThan(0);
   });
 
-  it('unknown routes show a helpful not-found page', () => {
-    renderApp({ route: '/nope' });
+  it('unknown routes (including the removed /profile) show a helpful not-found page', () => {
+    renderApp({ route: '/profile' });
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to the dashboard' })).toBeInTheDocument();
   });

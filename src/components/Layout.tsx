@@ -9,7 +9,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', end: true },
   { to: '/results', label: 'Results', end: false },
   { to: '/trends', label: 'Trends', end: false },
-  { to: '/profile', label: 'Profile', end: false },
+  { to: '/reference', label: 'Reference figures', end: false },
   { to: '/knowledge', label: 'Knowledge', end: false },
   { to: '/settings', label: 'Settings & data', end: false },
 ] as const;

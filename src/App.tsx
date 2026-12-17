@@ -2,7 +2,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { AppStateProvider } from './context/AppStateContext';
 import { Layout } from './components/Layout';
 import { DashboardPage } from './pages/DashboardPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { ReferencePage } from './pages/ReferencePage';
 import { ResultsPage } from './pages/ResultsPage';
 import { TrendsPage } from './pages/TrendsPage';
 import { KnowledgeArticlePage, KnowledgeIndexPage } from './pages/KnowledgePage';
@@ -15,7 +15,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<DashboardPage />} />
-        <Route path="profile" element={<ProfilePage />} />
+        <Route path="reference" element={<ReferencePage />} />
         <Route path="results" element={<ResultsPage />} />
         <Route path="trends" element={<TrendsPage />} />
         <Route path="knowledge" element={<KnowledgeIndexPage />} />

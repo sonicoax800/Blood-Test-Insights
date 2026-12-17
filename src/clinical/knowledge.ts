@@ -47,13 +47,13 @@ export const ARTICLES: readonly Article[] = [
         ],
       },
       {
-        heading: 'Published thresholds shown in this app',
+        heading: 'Published figures',
         paragraphs: [
           'Below 15 µg/L: BSG associates this with absent iron stores; WHO uses it as the deficiency threshold in apparently healthy adults.',
           'Below 30 µg/L: commonly used in UK practice as indicative of low iron stores (BSG, NICE CKS). ASH (2026, United States) suggests 30 µg/L or below for non-menstruating adults without inflammation.',
           '30 to 45 µg/L: BSG discusses 45 µg/L as a possible practical cut-off. It is not a universal diagnostic limit.',
           'High values: WHO lists risk-of-overload assessment thresholds of above 150 µg/L for apparently healthy menstruating women, above 200 µg/L for non-menstruating women and men, and above 500 µg/L in non-healthy adults. Ferritin alone does not diagnose iron overload. BSG notes that above 150 µg/L makes absolute iron deficiency unlikely even with inflammation.',
-          'With inflammation, WHO uses below 70 µg/L as a conditional threshold. This app does not apply it automatically.',
+          'With inflammation, WHO uses below 70 µg/L as a conditional threshold.',
         ],
         sourceIds: ['bsg-2021', 'nice-cks-ida', 'who-ferritin-2020', 'ash-2026'],
       },
@@ -68,7 +68,7 @@ export const ARTICLES: readonly Article[] = [
         paragraphs: [
           'Haemoglobin (Hb) carries oxygen in red blood cells. UK laboratories usually report it in g/L; some reports use g/dL (multiply by 10 to get g/L).',
           'Commonly used WHO-aligned thresholds for anaemia in non-pregnant adults are below 120 g/L for women and below 130 g/L for men. A value equal to the threshold is not below it. Being above a lower threshold does not mean a result is within a normal range, because high values need separate interpretation.',
-          'Pregnancy uses different thresholds, which this app does not apply.',
+          'Pregnancy uses different thresholds, which are not covered here.',
         ],
         sourceIds: ['who-hb', 'nice-cks-ida'],
       },
@@ -82,7 +82,7 @@ export const ARTICLES: readonly Article[] = [
       {
         paragraphs: [
           'TSAT shows how much of the transport protein transferrin is carrying iron. It is calculated from serum iron and transferrin or TIBC.',
-          'A TSAT below 20% is commonly referenced as a marker of reduced available iron in selected contexts, and can help when inflammation makes ferritin harder to interpret. TSAT varies through the day and with recent meals, and is not a complete assessment on its own. This app does not treat 20% or above as reassuring and applies no upper limit.',
+          'A TSAT below 20% is commonly referenced as a marker of reduced available iron in selected contexts, and can help when inflammation makes ferritin harder to interpret. TSAT varies through the day and with recent meals, and is not a complete assessment on its own. A value of 20% or above does not by itself mean iron status is adequate.',
         ],
         sourceIds: ['bsg-2021', 'ash-2026'],
       },
@@ -97,7 +97,7 @@ export const ARTICLES: readonly Article[] = [
         paragraphs: [
           'Menstrual bleeding is a common reason for low iron stores before the menopause. After periods have stopped, that explanation no longer applies, so the reason for low ferritin may differ.',
           'The HSE notes that bleeding in the gut can cause iron deficiency anaemia after periods stop. BSG’s recommendations for gastrointestinal investigation apply to iron deficiency anaemia, meaning low iron together with low haemoglobin. They do not automatically apply to a low ferritin with haemoglobin that is not below the threshold. Whether any investigation is appropriate is a decision for you and your clinician.',
-          'There is no menopause-specific numerical ferritin target. Menopause status changes the explanatory context in this app, not the thresholds.',
+          'There is no menopause-specific numerical ferritin target.',
         ],
         sourceIds: ['hse-ida', 'bsg-2021'],
       },
@@ -110,9 +110,8 @@ export const ARTICLES: readonly Article[] = [
     sections: [
       {
         paragraphs: [
-          'Iron stores can fall before haemoglobin does. Clinicians sometimes use the term "iron deficiency without anaemia" for this pattern, but that is a clinical judgement made with the full picture, including symptoms, history, other tests and repeat results. This app never makes that diagnosis.',
-          'If your ferritin is below a published low-store threshold and your haemoglobin is not below the relevant lower threshold, the app says so neutrally and suggests discussing the results with a clinician if you have concerns.',
-          'The app does not recommend supplements, diet changes or medicines.',
+          'Iron stores can fall before haemoglobin does. Clinicians sometimes use the term "iron deficiency without anaemia" for this pattern, but that is a clinical judgement made with the full picture, including symptoms, history, other tests and repeat results. This app does not compare your results with thresholds or make that judgement.',
+          'If you have questions about your results, discuss them with a healthcare professional. The app does not recommend supplements, diet changes or medicines.',
         ],
         sourceIds: ['bsg-2021', 'nice-cks-ida'],
       },

@@ -1,18 +1,19 @@
 # Blood Test Insights: Iron Edition
 
-A privacy-first, educational web app that lets an adult record iron-related blood tests (ferritin, haemoglobin, TSAT and optional related tests), see each figure next to their laboratory's reference interval and clearly attributed published thresholds, and follow numerical changes over time.
+A privacy-first personal record of iron-related blood tests (ferritin, haemoglobin, TSAT and optional related tests). It shows the figures and lab ranges you entered, how they change over time, and a static table of published reference figures that is the same for everyone.
 
-> **Status: UNREVIEWED PROTOTYPE. Not approved for public clinical use.**
-> Public deployment is blocked until the clinical and regulatory gates in [REGULATORY_GATES.md](REGULATORY_GATES.md) are met. The app shows an "unreviewed prototype" notice on every page.
+**Records-only design (v0.2.0):** the app does not interpret results, compare them with thresholds, or personalise anything. It is designed to stay outside medical-device regulation (see REGULATORY_GATES.md). The earlier personalised-interpretation version is kept on the [`personalised-thresholds`](../../tree/personalised-thresholds) branch.
+
+> **Status: PROTOTYPE.** The reference content has not been clinically reviewed, and the "not a medical device" conclusion has not yet been formally documented. Public deployment stays gated until the checks in [REGULATORY_GATES.md](REGULATORY_GATES.md) are complete.
 
 The app does **not** diagnose, screen, predict risk, triage, or recommend treatment, supplements or follow-up.
 
 ## Features (MVP)
 
-- **Profile** (`/profile`): adults only (18+); lab reference category, menstrual/menopause status, pregnancy, diet, blood donation and inflammation flags. Every field is optional, and missing information is handled conservatively.
 - **Results** (`/results`): dated entries with ferritin and Hb, plus TSAT and, under "More results", serum iron, transferrin, TIBC, MCV, MCH, CRP, B12 and folate. Unit conversion (ng/mL ↔ µg/L, g/dL → g/L, and so on) keeps the original figure. You can enter the lab's own range, and edit or delete entries with confirmation.
-- **Dashboard** (`/`): the latest values with date and unit. For each value it shows the lab-interval comparison and any published thresholds separately, each with a source link, scope and review date. It also shows context notices (pregnancy, inflammation/CRP, post-menopause, low ferritin with Hb not below the threshold).
-- **Trends** (`/trends`): ferritin, Hb or TSAT over a date range, as a line chart and an accessible data table, with neutral absolute and percentage change. A zero baseline shows "percentage unavailable".
+- **Dashboard** (`/`): the latest recorded value of each test, with its date, unit, source and the lab range you entered. There is no comparison or interpretation.
+- **Reference figures** (`/reference`): a static, sourced table of published ferritin, Hb and TSAT figures (BSG, NICE, WHO and ASH, side by side), identical for every user and never applied to your results.
+- **Trends** (`/trends`): ferritin, Hb or TSAT over a date range, as a line chart (no threshold lines) and an accessible data table, with absolute and percentage change. A zero baseline shows "percentage unavailable".
 - **Knowledge** (`/knowledge`): short articles and a full bibliography with review status.
 - **Settings & data** (`/settings`): privacy statement, JSON backup and restore (with preview and confirmation), CSV export with formula-injection protection, a print summary, and delete-all.
 
@@ -66,7 +67,7 @@ See [SECURITY.md](SECURITY.md).
 ```
 src/
   schemas/     Zod schemas: single source of truth; TS types via z.infer
-  clinical/    versioned rule set (rules.ts), sources, pure interpretation and trend logic, copy, articles
+  clinical/    static reference table, sources, trend arithmetic, copy, articles
   services/    persistence, safe JSON, import/export, CSV, downloads, formatting
   migrations/  stepwise migration registry (empty: current schema version is 1)
   context/     AppStateProvider: React state updates only after a successful write
@@ -78,7 +79,7 @@ src/
 
 ## Documentation
 
-- [CLINICAL_SOURCES.md](CLINICAL_SOURCES.md): rules, sources, framework differences and review status
+- [CLINICAL_SOURCES.md](CLINICAL_SOURCES.md): reference table, sources and review status
 - [REGULATORY_GATES.md](REGULATORY_GATES.md): MHRA / HPRA / EU and data-protection checks before release
 - [SECURITY.md](SECURITY.md): local data security, limitations and responsible disclosure
 - [TESTING.md](TESTING.md): acceptance matrix
@@ -91,6 +92,6 @@ No licence has been chosen yet, so no `LICENSE` file is included. Until the owne
 ## Limitations
 
 - The clinical content has **not** been reviewed by a clinician, and the source details come from the owner's specification without independent verification (see CLINICAL_SOURCES.md).
-- Pregnancy, children and inflammation-specific thresholds are intentionally not applied.
+- No interpretation of results by design. Profile data in older backups is preserved but never used.
 - There is no offline service worker, so the app does not claim to work offline.
 - There is no encrypted backup (a possible future requirement).

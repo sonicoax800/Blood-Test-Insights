@@ -5,7 +5,7 @@ import { AppStateProvider, useAppState } from '../context/AppStateContext';
 import { loadState, saveState } from '../services/persistence';
 import { removeAppKeys, STATE_KEY } from '../services/storage';
 import { MemoryStorage, quotaError, securityError } from './memoryStorage';
-import { ID1, ID2, bt, m, postMenopausalWoman, stateWith } from './fixtures';
+import { ID1, ID2, bt, m, stateWith } from './fixtures';
 import { renderApp, seed } from './renderApp';
 
 function wrapperFor(storage: MemoryStorage | null) {
@@ -112,7 +112,7 @@ describe('context: React state updates only after successful persistent write', 
   it('unavailable storage never claims success', () => {
     const { result } = renderHook(() => useAppState(), { wrapper: wrapperFor(null) });
     act(() => {
-      expect(result.current.saveProfile(postMenopausalWoman).ok).toBe(false);
+      expect(result.current.updateSettings({ acknowledgedNotice: true }).ok).toBe(false);
     });
     expect(result.current.saveError).toMatch(/not available/);
   });
@@ -133,7 +133,7 @@ describe('context: React state updates only after successful persistent write', 
     const { result } = renderHook(() => useAppState(), { wrapper: wrapperFor(storage) });
     expect(result.current.hydration).toBe('corrupt');
     act(() => {
-      expect(result.current.saveProfile(postMenopausalWoman).ok).toBe(false);
+      expect(result.current.updateSettings({ acknowledgedNotice: true }).ok).toBe(false);
     });
     expect(storage.getItem(STATE_KEY)).toBe('{broken');
     act(() => {
@@ -141,7 +141,7 @@ describe('context: React state updates only after successful persistent write', 
     });
     expect(storage.getItem(STATE_KEY)).toBeNull();
     act(() => {
-      expect(result.current.saveProfile(postMenopausalWoman).ok).toBe(true);
+      expect(result.current.updateSettings({ acknowledgedNotice: true }).ok).toBe(true);
     });
   });
 });
@@ -152,12 +152,15 @@ describe('UI save failure and corrupt recovery', () => {
     vi.spyOn(storage, 'setItem').mockImplementation(() => {
       throw quotaError();
     });
-    const { user } = renderApp({ route: '/profile', storage });
-    await user.click(screen.getByRole('button', { name: 'Save profile' }));
+    const { user } = renderApp({ route: '/results', storage });
+    await user.type(screen.getByLabelText('Ferritin result (µg/L)'), '25');
+    await user.click(screen.getByRole('button', { name: 'Save result' }));
     expect(await screen.findByRole('heading', { name: 'Not saved' })).toBeInTheDocument();
-    expect(screen.queryByText('Profile saved.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Result saved.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try saving again' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Download unsaved changes/ })).toBeInTheDocument();
+    // The typed value is still in the form for another attempt.
+    expect(screen.getByLabelText('Ferritin result (µg/L)')).toHaveValue('25');
   });
 
   it('offers raw export and reset for corrupt stored data', () => {
@@ -173,6 +176,6 @@ describe('UI save failure and corrupt recovery', () => {
     const storage = new MemoryStorage();
     seed(storage, stateWith([bt(ID1, '2026-03-01', { ferritin: m('ferritin', 25), haemoglobin: m('haemoglobin', 125) })]));
     renderApp({ storage });
-    expect(screen.getByRole('heading', { name: /Latest results/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Latest recorded values' })).toBeInTheDocument();
   });
 });

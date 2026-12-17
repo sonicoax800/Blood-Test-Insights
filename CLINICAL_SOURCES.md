@@ -1,114 +1,80 @@
-# Clinical sources and rules
+# Clinical sources and reference table
 
-**Rule set:** `iron-adult-v1`, version 1.0.0 (`src/clinical/rules.ts`)
+**Design:** records-only (v0.2.0). The app stores and displays the user's own figures, the lab reference range they typed in, and numerical trends. It **does not** select, apply or compare any threshold against a user's results, and no output depends on profile data.
+
+**Reference table:** `iron-reference-table` v2.0.0 (`src/clinical/referenceTable.ts`). This is a static table, identical for every user, shown only on the `/reference` page.
 **Source list dated:** 15 December 2026 (owner build specification v1.0)
-**Clinical review status:** ❌ **NOT REVIEWED**. Reviewer: none. Date: none.
+**Clinical review status:** ❌ **NOT REVIEWED.** Reviewer: none. Date: none.
 
-> The source URLs, titles and version dates below were supplied in the owner's specification. The developer did **not** independently re-verify them against the publishers' current documents in this build. A suitably qualified clinician must check each source, its exact section and wording, and the numeric rules before any public release. Several dates (NICE CKS July 2026, ASH 2026) were also not independently confirmed.
+> The earlier personalised version, which chose thresholds from the profile and showed combined messages, is kept unchanged on the **`personalised-thresholds`** branch. It is not part of `main`.
+
+> The source URLs, titles and version dates were supplied in the owner's specification. The developer did not independently re-verify them. A clinician should check each entry before public release.
 
 ## Source priority
 
 1. **UK clinical context:** NICE CKS, BSG.
-2. **Irish public patient context:** HSE. *The HSE patient page does not set a numeric ferritin threshold, and the app does not attribute one to it.*
-3. **International frameworks, shown separately:** WHO, ASH. When they differ from UK practice, both are shown and the difference is explained, never averaged.
+2. **Irish public patient context:** HSE. The HSE page is not a source of any numeric figure in the table.
+3. **International frameworks, listed separately:** WHO, ASH. Rows are shown side by side and never averaged.
 
-## Numeric rules implemented
+## Reference table contents
 
-All ferritin values are in µg/L (numerically equal to ng/mL). Hb is in g/L. Boundaries follow the operator shown exactly.
+### Ferritin (µg/L = ng/mL)
 
-### Ferritin: baseline display
+| Row id | Figure | Applies to | Used for | Source |
+| --- | --- | --- | --- | --- |
+| ferritin-bsg-15 | Below 15 | Adults (UK guidance) | Absent iron stores | BSG 2021 |
+| ferritin-bsg-30 | Below 30 | Adults (UK practice) | Indicative of low iron stores | BSG 2021; NICE CKS |
+| ferritin-bsg-45 | 45 | Adults (UK guidance) | Possible practical cut-off; not a universal limit | BSG 2021 |
+| ferritin-bsg-150 | Above 150 | Adults incl. inflammation | Absolute iron deficiency unlikely (not "iron too high") | BSG 2021 |
+| ferritin-who-15 | Below 15 | Apparently healthy adults (population use) | Iron deficiency | WHO 2020 |
+| ferritin-who-70 | Below 70 | Adults with infection/inflammation (conditional) | Iron deficiency | WHO 2020 |
+| ferritin-who-high | Above 150 / 200 / 500 | Menstruating women / non-menstruating women and men / non-healthy adults | Overload-risk assessment; ferritin alone does not diagnose overload | WHO 2020 |
+| ferritin-ash-30 | 30 or below | Non-menstruating adults without inflammation (US) | Iron deficiency | ASH 2026 |
 
-**Population:** non-pregnant adults without known inflammation.
+### Haemoglobin (g/L)
 
-| Rule id | Condition | Displayed wording (summary) | Sources |
+| Row id | Figure | Applies to | Source |
 | --- | --- | --- | --- |
-| `ferritin-lt-15` | value **< 15** | Below 15, a threshold associated with absent iron stores in BSG guidance. Also matches the WHO threshold for apparently healthy adults. Not a diagnosis. | BSG 2021; WHO 2020 |
-| `ferritin-15-lt-30` | **15 ≤** value **< 30** | Below 30, a commonly used UK low-stores threshold (BSG). WHO's stricter *population* threshold is <15. ASH 2026 suggests ≤30 for non-menstruating adults without inflammation. Being inside a lab interval does not make it "normal". | BSG 2021; NICE CKS; WHO 2020; ASH 2026 |
-| `ferritin-30-45` | **30 ≤** value **≤ 45** | Above the conventional <30 threshold. BSG discusses 45 as a possible practical cut-off. Significance depends on context. | BSG 2021 |
-| `ferritin-gt-45` | value **> 45** | Above the listed low-store limits, but this alone cannot exclude iron deficiency, especially with inflammation. | BSG 2021 |
+| hb-who-women | Below 120 | Non-pregnant adult women | WHO 2024 (added by developer, clinician to confirm); NICE CKS |
+| hb-who-men | Below 130 | Adult men | WHO 2024 (as above); NICE CKS |
 
-**When it is not applied:**
+### TSAT (%)
 
-- `pregnancyStatus = yes`, which shows the pregnancy notice instead.
-- Inflammation, meaning `inflammationFlag = yes` or **CRP > 5 mg/L** in the same record (WHO 2020 definition). This shows the inflammation notice instead. WHO's <70 µg/L (conditional) and ASH's context-specific guidance are **described, not applied**, and no "adjusted ferritin" is calculated.
-- Pregnancy status not known to be "no". This covers the case where pregnancy is unspecified and the lab category is not male and the user is not post-menopausal. A prompt to complete the profile is shown instead.
+| Row id | Figure | Applies to | Source |
+| --- | --- | --- | --- |
+| tsat-20 | Below 20 | Adults in selected clinical contexts | BSG 2021; ASH 2026 |
 
-### Ferritin: high (WHO risk-of-overload assessment thresholds)
+Fixed caveats shown with the table: the figures are the same for everyone and are not applied to the user's results; whether a figure applies is a professional judgement (pregnancy, inflammation, other conditions, lab method); lab intervals may differ; pregnancy and child figures are not listed; there is no agreed "optimal" ferritin.
 
-This is shown **only when the population is known**:
+## What the app deliberately does not do (records-only)
 
-| Population (from profile) | Condition |
-| --- | --- |
-| Female, pre-menopausal (menstruating) | > 150 |
-| Female post-menopausal, or male (non-menstruating) | > 200 |
-| Non-healthy adults | > 500 (described only, not applied) |
-
-Wording: "Above one published reference threshold; raised ferritin has several possible causes. Review in clinical context. Ferritin alone does not diagnose iron overload." When the population is unknown (peri-menopausal, not applicable, or unspecified) and ferritin is above 150, the app explains that no population-specific threshold can be shown. The lab interval is always shown separately. BSG's statement that >150 makes absolute iron deficiency unlikely is quoted in the Knowledge centre and is not presented as evidence of excess iron.
-
-### Haemoglobin: non-pregnant adults (WHO-aligned)
-
-| Rule id | Lab category | Condition |
-| --- | --- | --- |
-| `hb-female-lt-120` / `hb-female-ge-120` | female | < 120 / ≥ 120 |
-| `hb-male-lt-130` / `hb-male-ge-130` | male | < 130 / ≥ 130 |
-
-- A value equal to the cut-off is **not below** it.
-- "Not below" wording explicitly does not claim a normal range.
-- **Sex unspecified:** no cut-off is chosen. The lab interval is shown, with a request to check it applies.
-- **Pregnancy (yes or not known to be no):** not applied.
-- **Source note:** the owner's specification did not list a dedicated WHO haemoglobin document. The developer added the WHO 2024 guideline on haemoglobin cut-offs (`who-hb`) **pending clinician confirmation**.
-
-### TSAT
-
-| Rule id | Condition | Wording |
-| --- | --- | --- |
-| `tsat-lt-20` | < 20 % | A commonly referenced marker of reduced available iron in selected contexts. Not a complete assessment. |
-| `tsat-ge-20` | ≥ 20 % | Not below 20%, which does not by itself mean iron status is adequate. No upper limit is applied. |
-
-### Combined and context notices
-
-| Notice | Trigger |
-| --- | --- |
-| Ferritin low with Hb not below threshold | Ferritin rule applied and value < 30, **and** Hb rule applied and not below threshold. Wording as in the specification. Never labelled "iron deficiency without anaemia". |
-| Post-menopause | `menopauseStatus = post` and a ferritin result is present. The BSG IDA GI-investigation pathway is **not** applied automatically to non-anaemic users. |
-| CRP > 5 mg/L | CRP in the same record. |
-
-### Explicitly not implemented
-
-- No ferritin "optimal target" and no menopause-specific number.
-- No pregnancy or paediatric rules (ages under 18 are rejected).
-- No risk, urgency or "rapid decline" categories in trends.
-- No automatic guideline updates.
-
-## Differences between frameworks (explained, not averaged)
-
-- **UK (BSG/NICE):** <30 µg/L is commonly used for low stores in UK practice; <15 means absent stores; 45 is a possible pragmatic cut-off.
-- **WHO 2020:** population-level thresholds. <15 is deficiency in apparently healthy adults; <70 applies with inflammation (conditional). The overload-risk thresholds are 150, 200 and 500.
-- **ASH 2026 (United States):** ≤30 for non-menstruating adults without inflammation, with separate context-specific guidance for inflammation and anaemia of inflammation.
-- **HSE (Ireland):** patient information only. No numeric ferritin threshold is attributed to it.
+- It does not compare any user value with any threshold, including on charts (no threshold lines).
+- It does not compute "within/above/below" against the lab range. The range is shown only as the user entered it.
+- It produces no messages that depend on profile, menopause status, pregnancy, CRP or combinations of results.
+- It gives no risk, urgency, trend categories, diagnosis or treatment suggestions.
+- Profile data from older backups is preserved for compatibility, but the app never reads it.
 
 ## Bibliography
 
-The full list is kept in `src/clinical/sources.ts` and shown at `/knowledge/sources`.
+The full list is in `src/clinical/sources.ts` and shown at `/knowledge/sources`. The table below summarises source status.
 
-| Id | Source | Version (per specification) | Last checked by developer |
+| Id | Source | Version (per specification) | Checked by developer |
 | --- | --- | --- | --- |
-| nice-cks-ida | NICE CKS: Anaemia - iron deficiency | revised July 2026 | not independently checked |
-| nice-cks-investigations | NICE CKS: Investigations | July 2026 | not independently checked |
-| bsg-2021 / bsg-2021-pdf | BSG IDA guideline | 2021, reviewed 2026 | not independently checked |
-| hse-ida | HSE: Iron deficiency anaemia | patient page | not independently checked |
-| who-ferritin-2020 / who-ferritin-table | WHO ferritin guideline | 2020; overview 2023 | not independently checked |
+| nice-cks-ida / nice-cks-investigations | NICE CKS: Anaemia - iron deficiency | revised July 2026 | no |
+| bsg-2021 / bsg-2021-pdf | BSG IDA guideline | 2021, reviewed 2026 | no |
+| hse-ida | HSE: Iron deficiency anaemia | patient page | no |
+| who-ferritin-2020 / who-ferritin-table | WHO ferritin guideline | 2020; overview 2023 | no |
 | who-hb | WHO haemoglobin cut-offs guideline | 2024 | **added by developer; clinician to confirm** |
-| ash-2026 / ash-2026-announcement | ASH iron-deficiency diagnosis guideline | 2026; 16 Sep 2026 | not independently checked |
+| ash-2026 / ash-2026-announcement | ASH iron-deficiency guideline | 2026; 16 Sep 2026 | no |
 
 ## Change control
 
-- Any edit to `src/clinical/rules.ts`, `copy.ts`, `knowledge.ts` or `sources.ts` is a **medical-copy change**. It needs a pull request approved by the named clinical reviewer, an update to this file (reviewer, date, source excerpts, scope, unresolved disagreements), and updated boundary tests in `src/test/clinical.test.ts`.
-- Re-review annually, or whenever a listed source is updated.
-- On sign-off, set `RULESET_META.lastClinicallyReviewed` and `reviewer` and bump `version`.
+- Edits to `referenceTable.ts`, `copy.ts`, `knowledge.ts` or `sources.ts` are medical-copy changes. They need review by the named clinician, an update to this file and passing tests (`referenceTable.test.ts`, and the records-only checks in `ui.test.tsx`).
+- **Any change that makes output depend on the user's figures or profile reverses the records-only design.** It must go back through the regulatory qualification step in REGULATORY_GATES.md before release.
+- Re-review annually, or when a source is updated.
 
 ### Review record
 
 | Date | Reviewer | Scope | Outcome | Unresolved issues |
 | --- | --- | --- | --- | --- |
-| None | None | None | Not reviewed | All rules pending |
+| None | None | None | Not reviewed | All entries pending |

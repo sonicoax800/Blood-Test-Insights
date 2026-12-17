@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { createDefaultState, type AppState, type BloodTest, type Profile, type Settings } from '../schemas';
+import { createDefaultState, type AppState, type BloodTest, type Settings } from '../schemas';
 import { clearAppData, loadState, saveState, type LoadResult, type SaveResult } from '../services/persistence';
 import { getBrowserStorage, type StorageLike } from '../services/storage';
 
@@ -24,7 +24,6 @@ export interface AppStateApi {
   storageAvailable: boolean;
   saveError: string | null;
   unsavedState: AppState | null;
-  saveProfile: (profile: Profile) => SaveResult;
   upsertResult: (result: BloodTest) => SaveResult;
   deleteResult: (id: string) => SaveResult;
   updateSettings: (patch: Partial<Settings>) => SaveResult;
@@ -88,7 +87,6 @@ export function AppStateProvider({ children, storage: injected }: ProviderProps)
       storageAvailable: storage !== null,
       saveError,
       unsavedState,
-      saveProfile: (profile) => commit({ ...base(), profile }),
       upsertResult: (result) => {
         const current = base();
         const exists = current.results.some((r) => r.id === result.id);

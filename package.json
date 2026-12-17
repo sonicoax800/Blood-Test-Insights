@@ -1,7 +1,7 @@
 {
   "name": "blood-test-insights",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Blood Test Insights: Iron Edition - privacy-first educational record of iron-related blood tests (unreviewed prototype).",
   "type": "module",
   "engines": {

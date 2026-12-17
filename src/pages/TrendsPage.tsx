@@ -4,23 +4,6 @@ import { seriesFor, summariseTrend, formatSigned, type DateWindow } from '../cli
 import { ANALYTES, TREND_ANALYTES, isValidIsoDate, type AnalyteKey } from '../schemas';
 import { TrendChart } from '../components/TrendChart';
 import { formatDate, formatNumber } from '../services/format';
-import { FERRITIN_LIMITS, HB_LIMITS, TSAT_LIMIT } from '../clinical/rules';
-
-function referenceLinesFor(key: AnalyteKey, sex: 'female' | 'male' | 'unspecified') {
-  if (key === 'ferritin') {
-    return [
-      { value: FERRITIN_LIMITS.absentStores, label: '15 (BSG/WHO)' },
-      { value: FERRITIN_LIMITS.lowStores, label: '30 (BSG/NICE)' },
-    ];
-  }
-  if (key === 'haemoglobin') {
-    if (sex === 'female') return [{ value: HB_LIMITS.female, label: '120 (WHO-aligned, women)' }];
-    if (sex === 'male') return [{ value: HB_LIMITS.male, label: '130 (WHO-aligned, men)' }];
-    return [];
-  }
-  if (key === 'tsat') return [{ value: TSAT_LIMIT, label: '20%' }];
-  return [];
-}
 
 export function TrendsPage() {
   const { state } = useAppState();
@@ -37,8 +20,6 @@ export function TrendsPage() {
   const def = ANALYTES[analyte];
   const points = rangeInvalid ? [] : seriesFor(state.results, analyte, dateWindow);
   const summary = rangeInvalid ? null : summariseTrend(state.results, analyte, dateWindow);
-  const pregnant = state.profile.pregnancyStatus === 'yes';
-  const lines = pregnant ? [] : referenceLinesFor(analyte, state.profile.sexFromLabReference);
 
   return (
     <div className="space-y-4">
@@ -116,11 +97,7 @@ export function TrendsPage() {
         <h2 id="chart-heading" className="text-xl font-semibold">
           {def.label} over time
         </h2>
-        {lines.length > 0 && (
-          <p className="text-sm text-slate-700">Dashed lines show published thresholds for reference; see the Knowledge pages for sources and scope.</p>
-        )}
-        {pregnant && <p className="text-sm text-slate-700">Threshold lines are not shown because pregnancy is set in your profile.</p>}
-        <TrendChart points={points} unit={def.canonicalUnit} label={def.shortLabel} referenceLines={lines} />
+        <TrendChart points={points} unit={def.canonicalUnit} label={def.shortLabel} />
       </section>
     </div>
   );

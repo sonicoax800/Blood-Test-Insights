@@ -7,7 +7,7 @@ import { CURRENT_SCHEMA_VERSION, type AppState } from '../schemas';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { PrintSummary } from '../components/PrintSummary';
 import { STORAGE_WARNING } from '../clinical/copy';
-import { RULESET_META } from '../clinical/rules';
+import { REFERENCE_META } from '../clinical/referenceTable';
 import { APP_VERSION } from '../version';
 import { formatDate } from '../services/format';
 
@@ -148,7 +148,7 @@ export function SettingsPage() {
         <h2 id="delete-heading" className="text-xl font-semibold">
           Delete all data
         </h2>
-        <p className="mt-1">Removes your profile, results and settings for this app from this browser. Other websites’ data is not affected. Download a backup first if you may need it.</p>
+        <p className="mt-1">Removes your results and settings for this app from this browser. Other websites’ data is not affected. Download a backup first if you may need it.</p>
         <button type="button" className="btn-danger mt-3" onClick={() => setConfirmDelete(true)}>
           Delete all app data…
         </button>
@@ -163,14 +163,12 @@ export function SettingsPage() {
           <dd>{APP_VERSION}</dd>
           <dt>Data schema version</dt>
           <dd>{CURRENT_SCHEMA_VERSION}</dd>
-          <dt>Clinical rule set</dt>
-          <dd>
-            {RULESET_META.id} v{RULESET_META.version}
-          </dd>
+          <dt>Reference table</dt>
+          <dd>v{REFERENCE_META.version} (static; not applied to your results)</dd>
           <dt>Source list dated</dt>
-          <dd>{formatDate(RULESET_META.sourcesListedOn)}</dd>
+          <dd>{formatDate(REFERENCE_META.sourcesListedOn)}</dd>
           <dt>Clinical review</dt>
-          <dd>{RULESET_META.lastClinicallyReviewed ? formatDate(RULESET_META.lastClinicallyReviewed) : 'Not yet reviewed'}</dd>
+          <dd>{REFERENCE_META.lastClinicallyReviewed ? formatDate(REFERENCE_META.lastClinicallyReviewed) : 'Not yet reviewed'}</dd>
         </dl>
       </section>
 
@@ -188,13 +186,13 @@ export function SettingsPage() {
               {pending.preview.firstDate && pending.preview.lastDate
                 ? `, dated ${formatDate(pending.preview.firstDate)} to ${formatDate(pending.preview.lastDate)}`
                 : ''}
-              , plus a profile and settings. It was exported on {new Date(pending.preview.exportedAt).toLocaleString('en-GB')}.
+              , plus settings. It was exported on {new Date(pending.preview.exportedAt).toLocaleString('en-GB')}.
             </p>
             {pending.preview.preservedExtensionCount > 0 && (
               <p>It also contains additional data fields this version does not use; they will be kept unchanged.</p>
             )}
             <p>
-              <strong>This will overwrite</strong> your current {state.results.length} result(s), profile and settings in
+              <strong>This will overwrite</strong> your current {state.results.length} result(s) and settings in
               this browser.
             </p>
           </div>
@@ -212,7 +210,7 @@ export function SettingsPage() {
           setStatus(res.ok ? 'All app data has been deleted from this browser.' : null);
         }}
       >
-        This permanently deletes your profile, all {state.results.length} result(s) and settings for this app from this
+        This permanently deletes all {state.results.length} result(s) and settings for this app from this
         browser. It cannot be undone unless you have a backup.
       </ConfirmDialog>
 
