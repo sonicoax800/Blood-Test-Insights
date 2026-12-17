@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Require committed lockfile
+        run: |
+          if [ ! -f package-lock.json ]; then
+            echo "::error::package-lock.json is missing. Run 'npm install' locally and commit package-lock.json."
+            exit 1
+          fi
+
+      - name: Install (locked)
+        run: npm ci
+
+      - name: Audit dependencies (production)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Production build (GitHub Pages base path)
+        run: npm run build:pages
+
+      - name: Verify CSP was injected and no external URLs in build output
+        run: |
+          grep -q "Content-Security-Policy" dist/index.html
+          grep -q "connect-src 'none'" dist/index.html
+          if grep -RInE "(src|href)=\"(https?:)?//" dist/index.html; then
+            echo "::error::External asset reference found in dist/index.html"; exit 1
+          fi
+          grep -q 'src="/blood-test-insights/assets/' dist/index.html

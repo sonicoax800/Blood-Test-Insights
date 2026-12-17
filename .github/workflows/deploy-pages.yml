@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages (release-gated)
+
+# Manual only. Blocked unless the repository variable RELEASE_GATE_APPROVED
+# is set to "true" AFTER clinical and regulatory sign-off is recorded in
+# REGULATORY_GATES.md. Never deploys automatically.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "I confirm clinical and regulatory sign-off is recorded" to deploy'
+        required: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check release gate
+        env:
+          GATE: ${{ vars.RELEASE_GATE_APPROVED }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$GATE" != "true" ]; then
+            echo "::error::Release gate not approved (vars.RELEASE_GATE_APPROVED != 'true'). See REGULATORY_GATES.md."
+            exit 1
+          fi
+          if [ "$CONFIRM" != "I confirm clinical and regulatory sign-off is recorded" ]; then
+            echo "::error::Confirmation text did not match."
+            exit 1
+          fi
+
+  build:
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - name: Build with repository base path
+        run: BASE_PATH="/${{ github.event.repository.name }}/" npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

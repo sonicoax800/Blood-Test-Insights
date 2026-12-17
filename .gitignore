@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+.DS_Store
+*.log
+.vite/
+# Never commit personal health data exports
+blood-test-insights-backup-*.json
+blood-test-insights-results-*.csv
