@@ -11,6 +11,8 @@ All notable changes are documented here. Clinical rule changes also need an entr
 - Dashboard, Results, Trends, Profile, Knowledge and Settings pages, and a not-found page.
 - Vitest/Testing Library suites, CI workflow, and a release-gated manual Pages deployment workflow.
 
-### Known gaps
-- `package-lock.json` not yet generated (the build environment had no registry access).
-- The full test suite, type-check and production build have not yet been run (see TESTING.md).
+### Changed
+- Upgraded Zod 3.23.8 → 4.6.7 (fixes memory-exhaustion advisory) and React Router 6.28.0 → 7.18.8 (fixes open-redirect/ReDoS advisories). Adjusted schema option names for Zod 4.
+
+### Verified
+- `package-lock.json` committed. Type-check, lint, 177 tests and the production build pass (see TESTING.md).

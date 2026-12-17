@@ -32,7 +32,7 @@ export const ResultsSchema = z
     const seen = new Set<string>();
     results.forEach((r, i) => {
       if (seen.has(r.id)) {
-        ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Duplicate result identifier.', path: [i, 'id'] });
+        ctx.addIssue({ code: 'custom', message: 'Duplicate result identifier.', path: [i, 'id'] });
       }
       seen.add(r.id);
     });

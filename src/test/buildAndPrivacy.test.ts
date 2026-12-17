@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { PRODUCTION_CSP, resolveBase } from '../../buildConfig';
 
-const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+// Vitest runs from the project root.
+const ROOT = process.cwd();
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

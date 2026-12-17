@@ -24,7 +24,7 @@ export function todayIsoLocal(now: Date = new Date()): string {
 export const UuidSchema = z.string().uuid({ message: 'Invalid record identifier.' });
 
 export const FiniteNumberSchema = z
-  .number({ invalid_type_error: 'Enter a number.' })
+  .number({ error: 'Enter a number.' })
   .refine((n) => Number.isFinite(n), { message: 'Enter a finite number.' });
 
 export const TriStateSchema = z.enum(['yes', 'no', 'unspecified']);

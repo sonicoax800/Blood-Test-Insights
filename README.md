@@ -24,8 +24,7 @@ The app does **not** diagnose, screen, predict risk, triage, or recommend treatm
 ## Local setup
 
 ```bash
-npm install        # FIRST TIME ONLY: creates package-lock.json. Commit it.
-npm ci             # subsequent installs, from the lockfile
+npm ci             # install exactly what package-lock.json specifies
 npm run dev        # http://localhost:5173
 npm run test       # vitest run (jsdom)
 npm run typecheck  # tsc -b --noEmit
@@ -33,8 +32,6 @@ npm run lint       # eslint
 npm run build      # tsc -b && vite build → dist/
 npm run preview    # serve the production build locally
 ```
-
-> **Lockfile:** this repository was generated in an environment without access to the npm registry, so `package-lock.json` has not been created yet. Run `npm install` once, then commit `package-lock.json`. CI fails with a clear message until you do.
 
 ## GitHub Pages
 

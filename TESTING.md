@@ -8,33 +8,36 @@ npm ci && npm run typecheck && npm run lint && npm test && npm run build
 
 Tests use Vitest + Testing Library on jsdom. Each test gets a fresh, deterministic in-memory `localStorage` (`src/test/memoryStorage.ts`). Its methods are spy-able with `vi.spyOn` to simulate quota and access-denied errors.
 
-## Execution record (honest status)
+## Execution record
 
-| Date | Environment | What ran | Result |
+| Date | Environment | Command | Result |
 | --- | --- | --- | --- |
-| 2026-12-17 | Build sandbox **without npm registry access** (Vite, Vitest, Zod, React Router and Recharts not installable) | The 5 dependency-free suites (`clinical`, `trends`, `csvAndSafety`, `migrations`, `buildAndPrivacy`) were run under a minimal local stand-in for Vitest's `describe/it/expect` (not committed) | **86 passed, 0 failed** |
-| 2026-12-17 | Same | esbuild syntax transform of every `.ts`/`.tsx` file | 0 errors |
-| 2026-12-17 | Same | `tsc` over the non-UI modules, with stand-in Zod/Vitest types | Only stand-in artefacts reported (implicit `any` from the stubs); no logic errors |
-| Not yet | Normal environment | `npm ci`, `npm run typecheck`, `npm run lint`, full `npm test` (including `schemas`, `importExport`, `persistence`, `ui`), `npm run build` | **NOT RUN.** The first CI run (after committing `package-lock.json`) is the first full verification. |
+| 2026-12-17 | Linux, Node 22.23.5, npm 10.9.9 | `npm install` (lockfile created) | OK |
+| 2026-12-17 | Same | `npm run typecheck` | ✅ 0 errors |
+| 2026-12-17 | Same | `npm run lint` | ✅ 0 problems |
+| 2026-12-17 | Same | `npm test` (Vitest 2.1.5, jsdom) | ✅ **9 files, 177 tests passed, 0 failed** |
+| 2026-12-17 | Same | `BASE_PATH=/Blood-Test-Insights/ npm run build` | ✅ Built; CSP injected; assets under `/Blood-Test-Insights/` |
+| 2026-12-17 | Same | `npm audit --omit=dev` | ✅ 0 vulnerabilities (after upgrading to Zod 4.6.7 and React Router 7.18.8) |
+| 2026-12-17 | Playwright/Chromium against `vite preview` | Dashboard and Trends at 375px and 1200px with seeded data | ✅ Renders; no horizontal overflow; no console errors |
 
-Do not treat the release as verified until the last row has passed in CI.
+Known non-failing warnings: the Recharts "width(0) and height(0)" message in jsdom (no layout engine), and the Vite chunk-size advisory (single ~700 kB bundle, ~204 kB gzipped).
 
 ## Acceptance matrix
 
 | # | Requirement (spec §9) | Test file(s) | Status |
 | --- | --- | --- | --- |
-| 1 | Valid profile, partial/complete results; invalid dates, units, NaN, negatives, impossible TSAT/Hb, oversized data and duplicate IDs rejected | `schemas.test.ts` | Written, not yet run |
-| 2 | Ferritin 14.99/15/25/29.99/30/45/45.01/150/200; Hb 119.9/120/124.9/129.9/130; TSAT 19.9/20; pre/post-menopause, pregnancy, inflammation/CRP, unknown, sex unspecified | `clinical.test.ts` | ✅ Passed (stand-in runner) |
-| 3 | Trend sort, windows, missing optional, 0 baseline, duplicate dates, single point, negative delta, non-finite | `trends.test.ts` | ✅ Passed (stand-in runner) |
-| 4 | Export schemaVersion = 1; import valid v1; reject missing/future/unsupported version; existing state unchanged | `importExport.test.ts` | Written, not yet run |
-| 5 | Unknown extensions at root/profile/settings/result/measurement, several nesting levels, multiple results, via import → validate → migrate → persist → hydrate → export → reimport | `importExport.test.ts` | Written, not yet run |
-| 6 | Write success updates React; failure keeps state, shows error, retains work; quota, denied, unavailable and corrupt legacy state | `persistence.test.tsx` | Written, not yet run |
-| 7 | Import needs confirmation; invalid import never deletes data; exported JSON importable | `ui.test.tsx`, `importExport.test.ts` | Written, not yet run |
-| 8 | Delete-all confirmation, only app keys removed, UI reset, cancel preserves | `ui.test.tsx`, `persistence.test.tsx` | Written, not yet run |
-| 9 | CSV injection cases; XSS escaping in notes; unknown fields never rendered | `csvAndSafety.test.ts`, `ui.test.tsx` | CSV ✅ passed; UI written, not yet run |
-| 10 | Keyboard navigation, skip link, dialog focus/Escape, every control labelled, chart table | `ui.test.tsx` | Written, not yet run |
-| 11 | Pages base path, HashRouter, same-origin assets, CSP, no network APIs in source | `buildAndPrivacy.test.ts`, CI build check | ✅ Unit tests passed; CI build check not yet run |
-| – | Migration registry contract (from→from+1, no mutation, no fictitious active migration) | `migrations.test.ts` | ✅ Passed (stand-in runner) |
+| 1 | Valid profile, partial/complete results; invalid dates, units, NaN, negatives, impossible TSAT/Hb, oversized data and duplicate IDs rejected | `schemas.test.ts` | ✅ Passed |
+| 2 | Ferritin 14.99/15/25/29.99/30/45/45.01/150/200; Hb 119.9/120/124.9/129.9/130; TSAT 19.9/20; pre/post-menopause, pregnancy, inflammation/CRP, unknown, sex unspecified | `clinical.test.ts` | ✅ Passed |
+| 3 | Trend sort, windows, missing optional, 0 baseline, duplicate dates, single point, negative delta, non-finite | `trends.test.ts` | ✅ Passed |
+| 4 | Export schemaVersion = 1; import valid v1; reject missing/future/unsupported version; existing state unchanged | `importExport.test.ts` | ✅ Passed |
+| 5 | Unknown extensions at root/profile/settings/result/measurement, several nesting levels, multiple results, via import → validate → migrate → persist → hydrate → export → reimport | `importExport.test.ts` | ✅ Passed |
+| 6 | Write success updates React; failure keeps state, shows error, retains work; quota, denied, unavailable and corrupt legacy state | `persistence.test.tsx` | ✅ Passed |
+| 7 | Import needs confirmation; invalid import never deletes data; exported JSON importable | `ui.test.tsx`, `importExport.test.ts` | ✅ Passed |
+| 8 | Delete-all confirmation, only app keys removed, UI reset, cancel preserves | `ui.test.tsx`, `persistence.test.tsx` | ✅ Passed |
+| 9 | CSV injection cases; XSS escaping in notes; unknown fields never rendered | `csvAndSafety.test.ts`, `ui.test.tsx` | ✅ Passed |
+| 10 | Keyboard navigation, skip link, dialog focus/Escape, every control labelled, chart table | `ui.test.tsx` | ✅ Passed |
+| 11 | Pages base path, HashRouter, same-origin assets, CSP, no network APIs in source | `buildAndPrivacy.test.ts`, CI build check | ✅ Passed (CI build check runs on push) |
+| – | Migration registry contract (from→from+1, no mutation, no fictitious active migration) | `migrations.test.ts` | ✅ Passed |
 
 ## Manual accessibility checklist (WCAG 2.2 AA)
 

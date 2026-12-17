@@ -20,8 +20,8 @@ function measurementSchemaFor(key: AnalyteKey) {
   return z
     .object({
       value: inRange,
-      unit: z.literal(def.canonicalUnit, {
-        errorMap: () => ({ message: `${def.label} must be stored in ${def.canonicalUnit}.` }),
+      unit: z.string().refine((u) => u === def.canonicalUnit, {
+        message: `${def.label} must be stored in ${def.canonicalUnit}.`,
       }),
       labRangeLow: bound.optional(),
       labRangeHigh: bound.optional(),
@@ -68,14 +68,14 @@ export const BloodTestSchema = z
     const count = ANALYTE_KEYS.filter((k) => t.measurements[k] !== undefined).length;
     if (count === 0) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Enter at least one measurement.',
         path: ['measurements'],
       });
     }
     if (t.date > todayIsoLocal() && t.futureDateConfirmed !== true) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'This date is in the future. Confirm it is intentional, or correct it.',
         path: ['date'],
       });

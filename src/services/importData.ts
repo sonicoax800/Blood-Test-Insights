@@ -37,7 +37,7 @@ export type ImportOutcome =
 function zodMessage(err: ZodError): string {
   const issue = err.issues[0];
   if (!issue) return 'The file did not pass validation.';
-  const path = issue.path.length ? ` (at ${issue.path.join('.')})` : '';
+  const path = issue.path.length ? ` (at ${issue.path.map(String).join('.')})` : '';
   return `The file did not pass validation${path}: ${issue.message}`;
 }
 
